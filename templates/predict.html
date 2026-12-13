@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Math Score Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/predict.css') }}">
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="page-header">
+        <a class="brand" href="{{ url_for('home') }}" aria-label="Scorewise home">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>Scorewise</span>
+        </a>
+        <span class="header-note">Student performance tools</span>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">LEARNING INSIGHTS</p>
+        <h1 id="page-title">Estimate a math score</h1>
+        <p class="intro-copy">
+          Add a few student details and recent scores to get a model-based estimate.
+        </p>
+      </section>
+
+      <section class="prediction-card" aria-label="Student information">
+        <form action="{{ url_for('predict_data') }}" method="post">
+          <div class="section-heading">
+            <span class="step-number">01</span>
+            <div>
+              <h2>Student profile</h2>
+              <p>Choose the options that best describe the student.</p>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>Gender</span>
+              <select name="gender" required>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Race / ethnicity</span>
+              <select name="race/ethnicity" required>
+                {% for value in ["group A", "group B", "group C", "group D", "group E"] %}
+                <option value="{{ value }}">{{ value|title }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="field field-wide">
+              <span>Parent's education</span>
+              <select name="parental level of education" required>
+                {% for value in ["some high school", "high school", "some college", "associate's degree", "bachelor's degree", "master's degree"] %}
+                <option value="{{ value }}">{{ value|title }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="field">
+              <span>Lunch</span>
+              <select name="lunch" required>
+                <option value="standard">Standard</option>
+                <option value="free/reduced">Free / reduced</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Test preparation</span>
+              <select name="test preparation course" required>
+                <option value="none">None</option>
+                <option value="completed">Completed</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="section-heading score-heading">
+            <span class="step-number">02</span>
+            <div>
+              <h2>Recent scores</h2>
+              <p>Enter scores from 0 to 100.</p>
+            </div>
+          </div>
+
+          <div class="field-grid score-grid">
+            <label class="field">
+              <span>Reading score</span>
+              <input type="number" name="reading score" min="0" max="100" step="any" placeholder="e.g. 78" required>
+            </label>
+            <label class="field">
+              <span>Writing score</span>
+              <input type="number" name="writing score" min="0" max="100" step="any" placeholder="e.g. 82" required>
+            </label>
+          </div>
+
+          {% if error %}
+          <p class="message error" role="alert">{{ error }}</p>
+          {% endif %}
+
+          <button type="submit">
+            Predict math score
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        {% if prediction is defined %}
+        <div class="result" role="status" aria-live="polite">
+          <span class="result-label">ESTIMATED MATH SCORE</span>
+          <strong>{{ prediction }}<span class="result-total"> / 100</span></strong>
+          <p>This is a model estimate, not a guaranteed result.</p>
+        </div>
+        {% endif %}
+      </section>
+
+      <footer class="page-footer">
+        Estimates are generated from the student performance prediction model.
+      </footer>
+    </main>
+  </body>
+</html>
